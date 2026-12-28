@@ -2688,11 +2688,11 @@ const gomV=c=>gomL(c).filter(x=>c.kd.gomN.includes(x.n)).reduce((a,x)=>a+remain(
 function dispatch(c){if(c.stage==='wait_bld'){if(cho(c))return;go(c,'lead_bed')}
  if(c.stage==='lead_bed'&&!c.moveFrom)later(6000,()=>{if(c.stage!=='lead_bed')return;go(c,'wait_tvv');dispatch(c)});
  else if(c.stage==='wait_tvv'&&c.tvv.length)later(30000,()=>{if(c.stage==='wait_tvv'){go(c,'consult');c.consult.t0=Date.now()}})}
-const noiB=c=>({du:'Chờ duyệt',tv:'Đang tư vấn',cho:'Chờ tư vấn',post:'Đã tư vấn xong'})[bGroup(c)];
+const noiB=c=>({du:'Chờ duyệt',tv:'Đang tư vấn',cho:'Chờ tư vấn',post:'Đã xong'})[bGroup(c)];
 // nhóm khách: xep còn thiếu giường, TVV hoặc kế hoạch · pre chưa khám xong · du TVV đang xin duyệt · cho, tv đang nằm trên giường · post đã tư vấn xong
 const hotB=c=>pend(c).length>0||late(c),du3=c=>!!(c.bed&&c.tvv.length&&c.khkt);
 function bGroup(c){if(c.stage==='done'||c.left)return'post';if(!at(c,'lead_wait'))return'pre';const s=at(c,'service');if(!s&&!du3(c))return'xep';if(pend(c).length)return'du';return s?'post':c.stage==='consult'||c.moveFrom?'tv':'cho'}
-const COT=[[['xep','Cần sắp xếp'],['pre','Đang khám, sắp đến']],[['du','Chờ duyệt'],['tv','Đang tư vấn'],['cho','Chờ tư vấn'],['post','Đã tư vấn xong']]];
+const COT=[[['xep','Cần sắp xếp'],['pre','Kế tiếp']],[['du','Chờ duyệt'],['tv','Đang tư vấn'],['cho','Chờ tư vấn'],['post','Đã xong']]];
 const reqs=c=>pend(c).map(r=>`<div class="rqb"><span><b>${esc(r.text)}</b><small>${esc(r.by)} xin${r.ly?' · '+esc(r.ly):''}</small></span>${r.type==='help'?`<button class="btn pri sm" data-a="ptvv" data-v="${c.id}" data-r="${r.id}">Thêm TVV</button>`:`<button class="btn pri sm" data-a="ap" data-v="${c.id}" data-r="${r.id}" data-ok="1">Duyệt</button>`}<button class="btn line sm" data-a="ap" data-v="${c.id}" data-r="${r.id}">Không</button></div>`).join('');
 // ô giường, TVV, kế hoạch: chưa chọn thì chữ xanh, chọn rồi thì ghi đúng tên kèm dấu tích xanh lá
 const CO='<svg class="lc sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 21V4.200M5.500 5c4.300-2.600 8.200 2.400 13 0v9.500c-4.800 2.400-8.700-2.600-13 0"/></svg>';
@@ -2768,7 +2768,7 @@ function bang5({M,all,srt,q,nh}){const G=[['xep'],['du'],['pre'],['post',c=>onBe
 /* ----- kéo khách bên trái thả vào giường trống bên phải; cột trái thu gọn được để sơ đồ rộng ra -----
    Vuốt dọc vẫn là cuộn danh sách. Kéo ngang, hoặc nhấn giữ một nhịp, là nhấc khách lên. Riêng các nút cộng, nút giường, TVV, kế hoạch trên dòng thì chỉ là nút bấm, không kéo */
 const dvM=c=>esc(kindOf(c)==='lt'?c.lt.n:kindTxt(c)||'');
-const TENG={xep:'Cần sắp xếp',du:'Chờ duyệt',pre:'Sắp đến',post:'Đã xong'};let _b5='',_b5K=null;
+const TENG=NHOM;let _b5='',_b5K=null;
 // thanh tóm tắt trên đầu cột trái: nhóm nào cũng thấy tên và số, chạm là mở và cuộn tới. Thu cột lại thì hàng này vẫn đứng yên, chỉ danh sách bên dưới ẩn đi cho sơ đồ rộng trọn màn
 const tomB=G=>{if(!G.some(x=>x[0]===_b5))_b5=G[0]?.[0];return `<div class="b5b"><button class="ctb" data-a="b5t" aria-label="Ẩn, hiện danh sách khách">${LI('plo','mo')}${LI('pl','dong')}</button><nav class="b5g ${G.length?'':'k0'}" aria-label="Các nhóm khách">${G.map(([k,L])=>`<button class="${k===_b5?'on':''}" data-a="b5mo" data-v="${k}">${TENG[k]}<b class="${k==='du'&&L.length?'hot':''}">${L.length}</b></button>`).join('')}</nav></div>`};
 const b5S=k=>{_b5=k;document.querySelectorAll('#scr .b5g button').forEach(b=>b.classList.toggle('on',b.dataset.v===k))};
