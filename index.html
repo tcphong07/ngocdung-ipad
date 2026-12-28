@@ -1162,8 +1162,13 @@ body.full #md{display:block}
 
 /* ===== bản chạy trên iPad thật ===== */
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#F3F6FF;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-#stage{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:block;overflow:clip}
-body::before{content:'';position:absolute;inset:0 0 auto;height:env(safe-area-inset-top);background:#fff}
+/* tràn sát bốn cạnh: nền và lớp mờ phủ cả dải giờ phía trên và vạch Home phía dưới, chỉ chữ và nút lùi vào. --t là chiều cao dải giờ tính theo tỉ lệ của khung vẽ */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}html:has(body.fs){--sat:0px}
+#stage{position:absolute;inset:0;display:block;overflow:clip}#ipad{--t:calc(var(--sat)/var(--z,1));--b:calc(var(--sab)/var(--z,1))}
+#scr .top{height:calc(52px + var(--t));padding-top:var(--t)}#scr .rings{top:calc(58px + var(--t))}
+#scr :is(.drw:not(.fu),.drg,.kyp,.ov>.sheet.q7w){top:calc(46px + var(--t))}
+#scr .drw.fu .drwb{padding-top:var(--t);background:#fff}#scr .drw.fu .M{background:var(--bg)}#scr .tv0 .tbh{padding-top:var(--t)}
+#scr :is(.drw.fu,.tv0) .bar{padding-bottom:calc(10px + var(--b)*.4)}
 #ipad{position:absolute;left:0;top:0;padding:0;border-radius:0;box-shadow:none;background:none;transform-origin:0 0}#scr{width:100%;height:100%;border-radius:0}
 #scr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#scr :is(input,textarea){-webkit-user-select:text;user-select:text}
 #scr :is(.work,.bcl,.sb,.ppb,.cmb,.tvo [data-sc],.lcp){overscroll-behavior:contain}
@@ -1631,8 +1636,8 @@ function render(){if(_draw){_pend=true;return}recSync();const scr=document.getEl
  if(key===_sk)scr.querySelectorAll('[data-sc]').forEach(e=>{if(keep[e.dataset.sc])e.scrollTop=keep[e.dataset.sc]});_sk=key;
  {const w=scr.querySelector('.drw .work');if(w)neo(w);scr.querySelectorAll('.sbx.open>.cbxl').forEach(e=>{const k=(e.closest('.sheet,.drwb,.work,.cm')||scr).getBoundingClientRect();e.classList.toggle('rr',e.getBoundingClientRect().right>k.right-10)});scr.querySelectorAll('.skl').forEach(e=>e.parentNode.classList.toggle('dai',e.scrollWidth>e.clientWidth+1));if(S.cardMin&&w&&!w.scrollTop){S.cardMin=false;w.parentNode.classList.remove('scr')}}scr.querySelectorAll('canvas[data-sig]').forEach(sigInit);if(fk){const n=scr.querySelector(fk);if(n){n.focus();try{n.setSelectionRange(ss,ss)}catch(e){}}}demoBar();fit()}
 function soft(){const c=cur();if(!c)return;const b=document.querySelector('.M>.bar');if(b&&ROLE.bar)b.innerHTML=ROLE.bar(c)||'';}
-function fit(){const t=document.getElementById('stage'),p=document.getElementById('ipad'),w=t.clientWidth,h=t.clientHeight;if(!w||!h)return;const z=Math.min(w/1180,h/760,1.3);p.style.width=w/z+'px';p.style.height=h/z+'px';p.style.transform=z===1?'none':`scale(${z})`;p.dataset.z=z}
-window.addEventListener('orientationchange',()=>setTimeout(fit,250));
+function fit(){const t=document.getElementById('stage'),p=document.getElementById('ipad'),w=t.clientWidth,h=t.clientHeight;if(!w||!h)return;document.body.classList.toggle('fs',!!fsEl());const z=Math.min(w/1180,(h-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0))/760,1.3);p.style.setProperty('--z',z);p.style.width=w/z+'px';p.style.height=h/z+'px';p.style.transform=z===1?'none':`scale(${z})`;p.dataset.z=z}
+window.addEventListener('orientationchange',()=>setTimeout(fit,250));document.addEventListener('focusout',()=>setTimeout(()=>{if(!oNhap(document.activeElement)){scrollTo(0,0);fit()}},300));
 window.addEventListener('resize',fit);
 // cuộn phần làm việc: thẻ khách thu gọn còn ảnh nhỏ + tên
 const neo=w=>w.closest('.drw')?.style.setProperty('--sy',w.scrollTop+'px');
